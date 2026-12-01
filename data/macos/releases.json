@@ -1,5 +1,17 @@
 [
   {
+    "betaNumber" : 3,
+    "buildNumber" : "26C5056a",
+    "dataFile" : "releases/27/macOS-27.3-26C5056a.json",
+    "isBeta" : true,
+    "isDeviceSpecific" : false,
+    "isRC" : false,
+    "osVersion" : "27.3",
+    "productType" : "macOS",
+    "releaseDate" : "2026-11-30",
+    "releaseName" : "Golden Gate"
+  },
+  {
     "betaNumber" : 2,
     "buildNumber" : "26C5047e",
     "dataFile" : "releases/27/macOS-27.3-26C5047e.json",
