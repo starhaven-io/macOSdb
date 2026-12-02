@@ -1,5 +1,5 @@
 {
-  "originHash" : "a8d8a03d6f2716b980efe4f41313f6ae275f8a4003273f70707a4818376375a6",
+  "originHash" : "185febc5a46fa8d2610987d32a2e2362a6b445bf0f0977f3ac908919701564ce",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/weichsel/ZIPFoundation",
       "state" : {
-        "revision" : "22787ffb59de99e5dc1fbfe80b19c97a904ad48d",
-        "version" : "0.9.20"
+        "revision" : "e7048f0569f0ba37df26f8357f560b9d25e9a284",
+        "version" : "0.9.21"
       }
     }
   ],
