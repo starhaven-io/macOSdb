@@ -69,6 +69,17 @@
     "releaseName" : "Golden Gate"
   },
   {
+    "buildNumber" : "26B7124",
+    "dataFile" : "releases/27/macOS-27.2-26B7124.json",
+    "isBeta" : false,
+    "isDeviceSpecific" : true,
+    "isRC" : false,
+    "osVersion" : "27.2",
+    "productType" : "macOS",
+    "releaseDate" : "2026-11-05",
+    "releaseName" : "Golden Gate"
+  },
+  {
     "buildNumber" : "26B123",
     "dataFile" : "releases/27/macOS-27.2-26B123.json",
     "isBeta" : false,
