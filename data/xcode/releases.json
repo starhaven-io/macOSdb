@@ -3,10 +3,10 @@
     "buildNumber" : "27C47",
     "dataFile" : "releases/27/Xcode-27.3-27C47.json",
     "isBeta" : false,
-    "isRC" : true,
+    "isRC" : false,
     "osVersion" : "27.3",
     "productType" : "Xcode",
-    "releaseDate" : "2026-12-07",
+    "releaseDate" : "2026-12-14",
     "releaseName" : "Xcode 27.3"
   },
   {
