@@ -43,8 +43,5 @@
     "esbuild": false,
     "fsevents": false,
     "workerd": false
-  },
-  "overrides": {
-    "fflate": "0.7.5"
   }
 }
