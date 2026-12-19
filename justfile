@@ -79,7 +79,7 @@ site-preview:
 
 # Check for broken links in the built site and README
 lychee: site-build
-    cd site && lychee --config ../lychee.toml --root-dir "$(pwd)/dist/client" --remap "^https://macosdb[.]com/404/$ file://$(pwd)/dist/client/404.html" --remap "^https://macosdb[.]com/ file://$(pwd)/dist/client/" 'dist/client/**/*.html' ../README.md ../SECURITY.md ../CONTRIBUTING.md '../docs/**/*.md'
+    cd site && lychee --config ../lychee.toml --root-dir "$(pwd)/.cloudflare/output/v1/workers/default/assets" --remap "^https://macosdb[.]com/404/$ file://$(pwd)/.cloudflare/output/v1/workers/default/assets/404.html" --remap "^https://macosdb[.]com/ file://$(pwd)/.cloudflare/output/v1/workers/default/assets/" '.cloudflare/output/v1/workers/default/assets/**/*.html' ../README.md ../SECURITY.md ../CONTRIBUTING.md '../docs/**/*.md'
 
 # Check
 
@@ -122,17 +122,17 @@ check:
     echo "--- site-format-check ---"
     (cd site && npm run format:check) || failed=1
     echo "--- site-type-check ---"
-    (cd site && WRANGLER_LOG_PATH="${TMPDIR:-/tmp}/macosdb-wrangler-logs" npm run check) || failed=1
+    (cd site && npm run check) || failed=1
     echo "--- site-test ---"
     (cd site && npm test) || failed=1
     echo "--- site-build ---"
-    (cd site && WRANGLER_LOG_PATH="${TMPDIR:-/tmp}/macosdb-wrangler-logs" npm run build) || failed=1
+    (cd site && npm run build) || failed=1
     echo "--- site-routes ---"
     (cd site && npm run check:routes) || failed=1
     echo "--- site-deploy-dry ---"
-    (cd site && WRANGLER_LOG_PATH="${TMPDIR:-/tmp}/macosdb-wrangler-logs" WRANGLER_SEND_METRICS=false npm run deploy:dry) || failed=1
+    (cd site && CF_SEND_TELEMETRY=false npm run deploy:dry) || failed=1
     if command -v lychee &>/dev/null; then
-        run lychee --config lychee.toml --root-dir "$(pwd)/site/dist/client" --remap "^https://macosdb[.]com/404/$ file://$(pwd)/site/dist/client/404.html" --remap "^https://macosdb[.]com/ file://$(pwd)/site/dist/client/" 'site/dist/client/**/*.html' README.md SECURITY.md CONTRIBUTING.md 'docs/**/*.md'
+        run lychee --config lychee.toml --root-dir "$(pwd)/site/.cloudflare/output/v1/workers/default/assets" --remap "^https://macosdb[.]com/404/$ file://$(pwd)/site/.cloudflare/output/v1/workers/default/assets/404.html" --remap "^https://macosdb[.]com/ file://$(pwd)/site/.cloudflare/output/v1/workers/default/assets/" 'site/.cloudflare/output/v1/workers/default/assets/**/*.html' README.md SECURITY.md CONTRIBUTING.md 'docs/**/*.md'
     else
         skip links lychee lychee
     fi

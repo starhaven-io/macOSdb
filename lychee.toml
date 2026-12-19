@@ -1,5 +1,5 @@
 # Configuration for https://github.com/lycheeverse/lychee
-# Checks links in the built Astro site under `site/dist/client/`
+# Checks links in the built Astro site under `site/.cloudflare/output/v1/workers/default/assets/`
 # and the repo root README.md.
 # Run: `just lychee` (requires `just site-build` first).
 
@@ -7,7 +7,7 @@ max_concurrency = 20
 timeout = 20
 max_retries = 3
 
-# Astro SSR pages (prerender = false) aren't written to dist/client,
+# Astro SSR pages (prerender = false) aren't written to the assets directory,
 # so lychee can't resolve them against the filesystem. They're valid
 # routes on macosdb.com — excluded here, not broken.
 #

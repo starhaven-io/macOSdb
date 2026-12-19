@@ -18,7 +18,7 @@ class LinkPolicyTests < Minitest::Test
       path.join("lychee.toml").binwrite(ROOT.join("lychee.toml").binread)
       target = nil
       %w[macos xcode].each do |product|
-        target = path.join("site/dist/client", product, "release/99.0-99A1/index.html")
+        target = path.join("site/.cloudflare/output/v1/workers/default/assets", product, "release/99.0-99A1/index.html")
         target.dirname.mkpath
         target.write(%(<a href="https://macosdb.com/#{product}/release/99.0-99A1/">release</a>))
       end
@@ -30,7 +30,7 @@ class LinkPolicyTests < Minitest::Test
       assert_equal 2, report.fetch("successful")
       assert_equal 2, report.fetch("total")
       target.unlink
-      path.join("site/dist/client/index.html").write('<a href="https://macosdb.com/xcode/release/99.0-99A1/index.html">missing</a>')
+      path.join("site/.cloudflare/output/v1/workers/default/assets/index.html").write('<a href="https://macosdb.com/xcode/release/99.0-99A1/index.html">missing</a>')
       refute bash(script, chdir: path, env: env).success?
     end
   end

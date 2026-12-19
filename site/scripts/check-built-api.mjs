@@ -8,7 +8,8 @@ for (const [product, expectedProductType] of [
   ['macos', 'macOS'],
   ['xcode', 'Xcode'],
 ]) {
-  const responsePath = path.join(siteRoot, 'dist', 'client', 'api', 'v1', product, 'releases', 'latest.json');
+  const assets = path.join(siteRoot, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets');
+  const responsePath = path.join(assets, 'api', 'v1', product, 'releases', 'latest.json');
   const response = JSON.parse(fs.readFileSync(responsePath, 'utf8'));
   if (response.productType !== expectedProductType) {
     throw new Error(`${product} latest API response must preserve productType=${expectedProductType}`);
