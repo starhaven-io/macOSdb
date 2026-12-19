@@ -36,10 +36,10 @@ params:
     projects: ["site"]
   link-check:
     targets: >-
-      --config lychee.toml --root-dir site/dist/client
-      --remap "^https://macosdb[.]com/404/$ file://${GITHUB_WORKSPACE}/site/dist/client/404.html"
-      --remap "^https://macosdb[.]com/ file://${GITHUB_WORKSPACE}/site/dist/client/"
-      './site/dist/client/**/*.html' README.md SECURITY.md CONTRIBUTING.md './docs/**/*.md'
+      --config lychee.toml --root-dir site/.cloudflare/output/v1/workers/default/assets
+      --remap "^https://macosdb[.]com/404/$ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/404.html"
+      --remap "^https://macosdb[.]com/ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/"
+      './site/.cloudflare/output/v1/workers/default/assets/**/*.html' README.md SECURITY.md CONTRIBUTING.md './docs/**/*.md'
     build-site: true
     site-directory: "site"
     authenticated-github: false
