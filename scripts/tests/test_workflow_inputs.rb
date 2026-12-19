@@ -55,7 +55,7 @@ class WorkflowSafetyContractTests < Minitest::Test
     assert_includes deploy, "    needs: build\n"
     assert_includes deploy, "    environment: cloudflare\n"
     assert_includes deploy, "run: npm run deploy\n"
-    ["npm run build", "npm run check", "npm test", "astro", "wrangler.json"].each { |cmd| refute_includes deploy, cmd }
+    ["npm run build", "npm run check", "npm test", "astro", "cf deploy", "worker.config.json"].each { |cmd| refute_includes deploy, cmd }
   end
 
   def test_rescan_reads_only_verified_cache_and_publishes_as_replacement
@@ -123,8 +123,8 @@ class WorkflowSafetyContractTests < Minitest::Test
   def test_pr_link_check_resolves_production_urls_against_the_built_site
     links = CI_WORKFLOW.read.split("  links:\n", 2).last.split("\n  conclusion:\n", 2).first
     args = JSON.parse(links.match(/args: ("[^\n]+")/)[1])
-    assert_includes args, '--remap "^https://macosdb\.com/ file://${GITHUB_WORKSPACE}/site/dist/client/"'
-    assert_includes args, '--remap "^https://macosdb\.com/404/$ file://${GITHUB_WORKSPACE}/site/dist/client/404.html"'
+    assert_includes args, '--remap "^https://macosdb\.com/ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/"'
+    assert_includes args, '--remap "^https://macosdb\.com/404/$ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/404.html"'
     refute_includes links, "--exclude ^https://macosdb"
   end
 

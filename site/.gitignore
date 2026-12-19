@@ -6,6 +6,7 @@
 
 # Build outputs
 .astro/
+.cloudflare/
 dist/
 .wrangler/
 

@@ -7,6 +7,8 @@ import pagefind from 'astro-pagefind';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://macosdb.com',
+  // The site uses no sessions; without this the adapter adds a SESSION KV binding.
+  session: false,
   build: {
     inlineStylesheets: 'never',
   },

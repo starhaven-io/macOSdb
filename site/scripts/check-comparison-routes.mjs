@@ -6,22 +6,10 @@ import { fileURLToPath } from 'node:url';
 const siteRoot = fileURLToPath(new URL('..', import.meta.url));
 const child = spawn(
   process.execPath,
-  [
-    'node_modules/wrangler/bin/wrangler.js',
-    'dev',
-    '--config',
-    'dist/server/wrangler.json',
-    '--local',
-    '--ip',
-    '127.0.0.1',
-    '--port',
-    '0',
-    '--inspector-port',
-    '0',
-  ],
+  ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', '0', '--ignore-lock'],
   {
     cwd: siteRoot,
-    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false', WRANGLER_WRITE_LOGS: 'false' },
+    env: { ...process.env, NO_COLOR: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   },
 );

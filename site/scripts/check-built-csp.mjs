@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const root = path.resolve('dist/client');
+const root = path.resolve('.cloudflare/output/v1/workers/default/assets');
 const problems = [];
 
 function visit(directory) {

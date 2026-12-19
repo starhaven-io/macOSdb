@@ -249,7 +249,7 @@ jobs:
         working-directory: site
         run: npm run deploy:dry
         env:
-          WRANGLER_SEND_METRICS: "false"
+          CF_SEND_TELEMETRY: "false"
 
 
       - name: Test
@@ -393,7 +393,7 @@ jobs:
     with:
       # Canonical URLs for PR-only pages are not live yet. Resolve this site's
       # production origin against the built artifact; keep external links live.
-      args: "--config lychee.toml --root-dir site/dist/client --remap \"^https://macosdb\\.com/404/$ file://${GITHUB_WORKSPACE}/site/dist/client/404.html\" --remap \"^https://macosdb\\.com/ file://${GITHUB_WORKSPACE}/site/dist/client/\" './site/dist/client/**/*.html' README.md SECURITY.md CONTRIBUTING.md './docs/**/*.md'"
+      args: "--config lychee.toml --root-dir site/.cloudflare/output/v1/workers/default/assets --remap \"^https://macosdb\\.com/404/$ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/404.html\" --remap \"^https://macosdb\\.com/ file://${GITHUB_WORKSPACE}/site/.cloudflare/output/v1/workers/default/assets/\" './site/.cloudflare/output/v1/workers/default/assets/**/*.html' README.md SECURITY.md CONTRIBUTING.md './docs/**/*.md'"
       build-site: true
       site-directory: "site"
       authenticated-github: false
