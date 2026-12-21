@@ -195,7 +195,7 @@ private struct SubcacheFixture {
 
     let root: URL
     let cache: URL
-    let payload = Data("DYLIB-PAYLOAD".utf8)
+    let payload = DylibImageFixture.image(contents: Data("DYLIB-PAYLOAD".utf8))
     private let dylibPath: String
 
     init(
