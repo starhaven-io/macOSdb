@@ -27,14 +27,19 @@ struct ValidateCommand: AsyncParsableCommand {
     }
 
     func run() async throws {
-        let targets = collectTargets()
+        let (targets, unreadable) = collectTargets()
+
+        for entry in unreadable {
+            printError("Could not read \(entry.url.path): \(entry.error.localizedDescription)")
+        }
 
         if targets.isEmpty {
             printStatus("No archive files found.")
             throw ExitCode.failure
         }
 
-        printStatus("Validating \(targets.count) archive(s)...\n")
+        printStatus("Validating \(targets.count) archive(s)...")
+        printStatus("")
 
         var hashed = 0
         var verified = 0
@@ -52,11 +57,13 @@ struct ValidateCommand: AsyncParsableCommand {
         let parts = [
             hashed > 0 ? "\(hashed) hashed" : nil,
             verified > 0 ? "\(verified) verified" : nil,
-            failed > 0 ? "\(failed) failed" : nil
+            failed > 0 ? "\(failed) failed" : nil,
+            unreadable.isEmpty ? nil : "\(unreadable.count) unreadable"
         ].compactMap { $0 }
-        printStatus("\n\(parts.joined(separator: ", "))  (\(targets.count) total)")
+        printStatus("")
+        printStatus("\(parts.joined(separator: ", "))  (\(targets.count) total)")
 
-        if failed > 0 {
+        if failed > 0 || !unreadable.isEmpty {
             throw ExitCode.failure
         }
     }
@@ -275,15 +282,20 @@ struct ValidateCommand: AsyncParsableCommand {
 
     private static let supportedExtensions: Set<String> = ["ipsw", "xip", "aea"]
 
-    private func collectTargets() -> [URL] {
+    private func collectTargets() -> (archives: [URL], unreadable: [(url: URL, error: any Error)]) {
         var urls: [URL] = archivePaths.map { URL(fileURLWithPath: $0) }
+        var unreadable: [(url: URL, error: any Error)] = []
 
         if let dirPath = dir {
             let dirURL = URL(fileURLWithPath: dirPath)
             let enumerator = FileManager.default.enumerator(
                 at: dirURL,
                 includingPropertiesForKeys: [.isRegularFileKey],
-                options: [.skipsHiddenFiles]
+                options: [.skipsHiddenFiles],
+                errorHandler: { url, error in
+                    unreadable.append((url, error))
+                    return true
+                }
             )
             while let fileURL = enumerator?.nextObject() as? URL {
                 if Self.supportedExtensions.contains(fileURL.pathExtension.lowercased()) {
@@ -293,7 +305,7 @@ struct ValidateCommand: AsyncParsableCommand {
             urls.sort { $0.path < $1.path }
         }
 
-        return urls
+        return (urls, unreadable)
     }
 
 }

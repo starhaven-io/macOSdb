@@ -103,6 +103,50 @@ struct SubprocessSmokeTests {
         #expect(rehashed.stderr.contains("sha256:"))
     }
 
+    @Test("validate reports an unreadable folder and still checks the rest")
+    func validateReportsUnreadableFolder() throws {
+        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("macosdb-unreadable-\(UUID().uuidString)", isDirectory: true)
+        let locked = tempDir.appendingPathComponent("locked", isDirectory: true)
+        try FileManager.default.createDirectory(at: locked, withIntermediateDirectories: true)
+        try Data("hidden".utf8).write(to: locked.appendingPathComponent("hidden.xip"))
+        try Data("readable".utf8).write(to: tempDir.appendingPathComponent("readable.xip"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: locked.path)
+            try? FileManager.default.removeItem(at: tempDir)
+        }
+
+        let result = try runMacosdb(["validate", "--dir", tempDir.path])
+        #expect(result.exitCode != 0)
+        #expect(result.stderr.contains("Could not read "))
+        #expect(result.stderr.contains("\(tempDir.lastPathComponent)/locked: "))
+        #expect(result.stderr.contains("1 hashed, 1 unreadable  (1 total)"))
+    }
+
+    @Test("validate names a --dir folder that does not exist")
+    func validateReportsMissingFolder() throws {
+        let missing = NSTemporaryDirectory() + "macosdb-missing-\(UUID().uuidString)"
+        let result = try runMacosdb(["validate", "--dir", missing])
+        #expect(result.exitCode != 0)
+        #expect(result.stderr.contains("Could not read \(missing)"))
+    }
+
+    @Test("validate separates its status lines with blank lines")
+    func validateStatusSpacing() throws {
+        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("macosdb-spacing-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        try Data("contents".utf8).write(to: tempDir.appendingPathComponent("fake.xip"))
+
+        let result = try runMacosdb(["validate", "--dir", tempDir.path])
+        #expect(result.exitCode == 0)
+        #expect(result.stderr.hasPrefix("Validating 1 archive(s)...\n\n"))
+        #expect(result.stderr.hasSuffix("\n\n1 hashed  (1 total)\n"))
+        #expect(!result.stderr.contains("\\u{"))
+    }
+
     @Test("validate preserves malformed sidecars unless rehash is explicit")
     func validateRejectsMalformedSidecar() throws {
         let tempDir = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -401,30 +445,6 @@ extension SubprocessSmokeTests {
 
     // MARK: - Helpers
 
-    private struct ProcessResult {
-        let exitCode: Int32
-        let stdout: String
-        let stderr: String
-    }
-
-    private func runMacosdb(_ arguments: [String], file: String = #filePath) throws -> ProcessResult {
-        let process = Process()
-        process.executableURL = try Self.findBinary(testSourcePath: file)
-        process.arguments = arguments
-
-        let stdoutPipe = Pipe()
-        let stderrPipe = Pipe()
-        process.standardOutput = stdoutPipe
-        process.standardError = stderrPipe
-
-        try process.run()
-        process.waitUntilExit()
-
-        let stdout = String(data: stdoutPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        let stderr = String(data: stderrPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        return ProcessResult(exitCode: process.terminationStatus, stdout: stdout, stderr: stderr)
-    }
-
     private enum TestDataError: Error {
         case invalidJSONShape
     }
@@ -450,45 +470,5 @@ extension SubprocessSmokeTests {
             throw TestDataError.invalidJSONShape
         }
         return array
-    }
-
-    /// Locate the built `macosdb` binary by walking up from the test source file
-    /// to the package root, then searching the build output directories for the
-    /// most recently built copy under `.build/`.
-    /// Swift Testing's runner loads the .xctest dynamically, so `Bundle.allBundles`
-    /// doesn't reliably contain it the way it does under XCTest.
-    private static func findBinary(testSourcePath: String) throws -> URL {
-        var dir = URL(fileURLWithPath: testSourcePath).deletingLastPathComponent()
-        while dir.path != "/" {
-            let packageSwift = dir.appendingPathComponent("Package.swift")
-            if FileManager.default.fileExists(atPath: packageSwift.path) {
-                return try locateBinary(under: dir)
-            }
-            dir.deleteLastPathComponent()
-        }
-        fatalError("Could not find Package.swift walking up from \(testSourcePath)")
-    }
-
-    private static func locateBinary(under packageRoot: URL) throws -> URL {
-        let searchRoots = [".build"]
-            .map { packageRoot.appendingPathComponent($0) }
-            .filter { FileManager.default.fileExists(atPath: $0.path) }
-
-        let candidates = searchRoots.flatMap { root -> [URL] in
-            let subpaths = (try? FileManager.default.subpathsOfDirectory(atPath: root.path)) ?? []
-            return subpaths
-                .filter { $0.hasSuffix("/macosdb") || $0 == "macosdb" }
-                .map { root.appendingPathComponent($0) }
-                .filter { FileManager.default.isExecutableFile(atPath: $0.path) }
-        }
-
-        guard let binary = candidates.max(by: { lhs, rhs in
-            let lhsDate = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            let rhsDate = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            return lhsDate < rhsDate
-        }) else {
-            fatalError("Could not find a built macosdb binary under \(packageRoot.path) — build the package first")
-        }
-        return binary
     }
 }
