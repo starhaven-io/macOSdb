@@ -477,19 +477,19 @@
       "darwinVersion" : "25.4.0",
       "deviceChips" : [
         {
-          "chip" : "M5 Pro",
+          "chip" : "M5 Max",
           "device" : "Mac17,6"
         },
         {
-          "chip" : "M5 Pro",
+          "chip" : "M5 Max",
           "device" : "Mac17,7"
         },
         {
-          "chip" : "M5 Max",
+          "chip" : "M5 Pro",
           "device" : "Mac17,8"
         },
         {
-          "chip" : "M5 Max",
+          "chip" : "M5 Pro",
           "device" : "Mac17,9"
         }
       ],

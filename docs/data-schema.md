@@ -26,7 +26,9 @@ macOS details also require:
 - `isDeviceSpecific`
 - `ipswFile` and an Apple HTTPS `ipswURL`
 - a non-empty `kernels` array with `file`, `arch`, `chip`, `darwinVersion`, `xnuVersion`, and `devices`
-- optional `deviceChips` on a kernel: an array of objects with non-empty `device` and `chip` strings, preserving per-device chip identities
+- `deviceChips` on every kernel that lists devices: an array of objects with non-empty `device` and `chip` strings that gives the chip of each listed device
+
+Every `chip` is a chip family name such as `M5 Pro`, not a raw code such as `T6050`.
 
 Xcode details also require:
 

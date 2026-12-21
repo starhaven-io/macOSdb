@@ -47,9 +47,24 @@ struct DeviceRegistryTests {
         #expect(DeviceRegistry.chip(for: "Mac16,9") == .m4Max)
     }
 
-    @Test("M5 MacBook Pro resolves correctly")
+    @Test("M5 family devices resolve to the tier their board code names")
     func m5Family() {
         #expect(DeviceRegistry.chip(for: "Mac17,2") == .m5)
+        // Board codes in the 27.3.1 BuildManifest.plist: s is Pro, c is Max, d is Ultra.
+        for model in ["Mac17,8", "Mac17,9", "Mac17,12", "Mac17,13", "Mac17,16"] {
+            #expect(DeviceRegistry.chip(for: model) == .m5Pro, "\(model)")
+        }
+        for model in ["Mac17,6", "Mac17,7", "Mac17,10", "Mac17,11", "Mac17,14"] {
+            #expect(DeviceRegistry.chip(for: model) == .m5Max, "\(model)")
+        }
+        #expect(DeviceRegistry.chip(for: "Mac17,15") == .m5Ultra)
+    }
+
+    @Test("M6 family devices resolve correctly")
+    func m6Family() {
+        for model in ["Mac18,1", "Mac18,2", "Mac18,3", "Mac18,4", "Mac18,5"] {
+            #expect(DeviceRegistry.chip(for: model)?.displayName == "M6", "\(model)")
+        }
     }
 
     @Test("M3 Max vs Ultra disambiguation")
@@ -92,7 +107,20 @@ struct DeviceRegistryTests {
     func allDevicesValid() {
         for (model, info) in DeviceRegistry.allDevices {
             #expect(info.model == model, "Model key mismatch for \(model)")
-            #expect(!info.marketingName.isEmpty, "Missing marketing name for \(model)")
+        }
+    }
+
+    @Test("Marketing names state the registered chip")
+    func marketingNamesMatchChips() {
+        // Apple's names for these two do not include a chip.
+        let chipless: Set = ["Mac17,5", "VirtualMac2,1"]
+        // No published source agrees on which product this is.
+        let unnamed: Set = ["Mac18,2"]
+        for (model, info) in DeviceRegistry.allDevices {
+            let name: String? = info.marketingName
+            #expect((name ?? "").isEmpty == unnamed.contains(model), "\(model)")
+            guard let name, !chipless.contains(model) else { continue }
+            #expect(name.contains("\(info.chip.displayName), "), "\(model): \(name)")
         }
     }
 }

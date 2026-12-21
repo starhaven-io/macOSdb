@@ -320,6 +320,7 @@ struct ModelTests { // swiftlint:disable:this type_body_length
         #expect(ChipFamily.from(archSuffix: "T6032") == .m3Ultra)
         #expect(ChipFamily.from(archSuffix: "T6034") == .m3Max)
         #expect(ChipFamily.from(archSuffix: "T8142") == .m5)
+        #expect(ChipFamily.from(archSuffix: "T8152")?.displayName == "M6")
         #expect(ChipFamily.from(archSuffix: "VMAPPLE") == .virtualMac)
         #expect(ChipFamily.from(archSuffix: "UNKNOWN") == nil)
     }

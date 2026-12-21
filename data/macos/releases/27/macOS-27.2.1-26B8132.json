@@ -114,6 +114,24 @@
       "arch" : "ARM64_T6050",
       "chip" : "M5 Pro",
       "darwinVersion" : "27.2.0",
+      "deviceChips" : [
+        {
+          "chip" : "M5 Max",
+          "device" : "Mac17,10"
+        },
+        {
+          "chip" : "M5 Max",
+          "device" : "Mac17,11"
+        },
+        {
+          "chip" : "M5 Pro",
+          "device" : "Mac17,12"
+        },
+        {
+          "chip" : "M5 Pro",
+          "device" : "Mac17,13"
+        }
+      ],
       "devices" : [
         "Mac17,10",
         "Mac17,11",

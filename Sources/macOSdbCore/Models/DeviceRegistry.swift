@@ -7,7 +7,8 @@ enum DeviceRegistry {
     struct DeviceInfo: Sendable {
         let model: String
         let chip: ChipFamily
-        let marketingName: String
+        /// Nil when published sources disagree about which product the model is.
+        let marketingName: String?
     }
 
     static func chip(for model: String) -> ChipFamily? {
@@ -155,17 +156,50 @@ enum DeviceRegistry {
             DeviceInfo(model: "Mac17,4", chip: .m5,
                        marketingName: "MacBook Air (15-inch, M5, 2026)"),
 
+            // Every M5 Pro, Max, and Ultra Mac reports chip ID 6050 and shares one
+            // kernel, so the tier comes from the BuildManifest board code instead:
+            // j716s is Pro, j716c is Max, j775d is Ultra.
             // MARK: M5 Pro (2026)
-            DeviceInfo(model: "Mac17,6", chip: .m5Pro,
+            DeviceInfo(model: "Mac17,8", chip: .m5Pro,
                        marketingName: "MacBook Pro (16-inch, M5 Pro, 2026)"),
-            DeviceInfo(model: "Mac17,7", chip: .m5Pro,
+            DeviceInfo(model: "Mac17,9", chip: .m5Pro,
                        marketingName: "MacBook Pro (14-inch, M5 Pro, 2026)"),
+            DeviceInfo(model: "Mac17,12", chip: .m5Pro,
+                       marketingName: "MacBook Pro (16-inch PROLED XDR, M5 Pro, 2026)"),
+            DeviceInfo(model: "Mac17,13", chip: .m5Pro,
+                       marketingName: "MacBook Pro (14-inch PROLED XDR, M5 Pro, 2026)"),
+            DeviceInfo(model: "Mac17,16", chip: .m5Pro,
+                       marketingName: "Mac mini (M5 Pro, 2026)"),
 
             // MARK: M5 Max (2026)
-            DeviceInfo(model: "Mac17,8", chip: .m5Max,
+            DeviceInfo(model: "Mac17,6", chip: .m5Max,
                        marketingName: "MacBook Pro (16-inch, M5 Max, 2026)"),
-            DeviceInfo(model: "Mac17,9", chip: .m5Max,
+            DeviceInfo(model: "Mac17,7", chip: .m5Max,
                        marketingName: "MacBook Pro (14-inch, M5 Max, 2026)"),
+            DeviceInfo(model: "Mac17,10", chip: .m5Max,
+                       marketingName: "MacBook Pro (16-inch PROLED XDR, M5 Max, 2026)"),
+            DeviceInfo(model: "Mac17,11", chip: .m5Max,
+                       marketingName: "MacBook Pro (14-inch PROLED XDR, M5 Max, 2026)"),
+            DeviceInfo(model: "Mac17,14", chip: .m5Max,
+                       marketingName: "Mac Studio (M5 Max, 2026)"),
+
+            // MARK: M5 Ultra (2026)
+            DeviceInfo(model: "Mac17,15", chip: .m5Ultra,
+                       marketingName: "Mac Studio (M5 Ultra, 2026)"),
+
+            // MARK: M6 (2026)
+            DeviceInfo(model: "Mac18,1", chip: .m6,
+                       marketingName: "MacBook Pro (14-inch, M6, 2026)"),
+            // AppleDB lists Mac18,2 as an iMac, but Apple's iMac page has only
+            // Mac18,3 and Mac18,4.
+            DeviceInfo(model: "Mac18,2", chip: .m6,
+                       marketingName: nil),
+            DeviceInfo(model: "Mac18,3", chip: .m6,
+                       marketingName: "iMac (24-inch, M6, 2026) 2-port"),
+            DeviceInfo(model: "Mac18,4", chip: .m6,
+                       marketingName: "iMac (24-inch, M6, 2026) 4-port"),
+            DeviceInfo(model: "Mac18,5", chip: .m6,
+                       marketingName: "Mac mini (M6, 2026)"),
 
             // MARK: A18 Pro (2026)
             DeviceInfo(model: "Mac17,5", chip: .a18Pro,

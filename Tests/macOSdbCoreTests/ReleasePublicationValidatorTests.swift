@@ -29,6 +29,33 @@ struct ReleasePublicationValidatorTests {
         }
     }
 
+    @Test("A device without a chip mapping blocks publication and is named", arguments: [
+        nil,
+        [],
+        [DeviceChip(device: "Mac16,1", chip: "M4")]
+    ])
+    func rejectsUnmappedDevice(deviceChips: [DeviceChip]?) {
+        let release = macOSRelease(devices: ["Mac16,1", "Mac99,1"], deviceChips: .some(deviceChips))
+        #expect {
+            try ReleasePublicationValidator.validate(release)
+        } throws: { error in
+            error.localizedDescription.contains("Mac99,1")
+        }
+    }
+
+    @Test("A raw chip code blocks publication for a kernel or a device")
+    func rejectsRawChipCode() {
+        let rawKernel = macOSRelease(chip: "T8132")
+        let rawDevice = macOSRelease(deviceChips: [DeviceChip(device: "Mac16,1", chip: "T8132")])
+        for release in [rawKernel, rawDevice] {
+            #expect {
+                try ReleasePublicationValidator.validate(release)
+            } throws: { error in
+                error.localizedDescription.contains("T8132")
+            }
+        }
+    }
+
     @Test("The documented DTK empty-device exception remains publishable")
     func acceptsDTKDeviceException() throws {
         try ReleasePublicationValidator.validate(macOSRelease(chip: "A12Z (DTK)", devices: []))
@@ -155,7 +182,8 @@ struct ReleasePublicationValidatorTests {
     private func macOSRelease(
         components: [Component]? = nil,
         chip: String = "M4",
-        devices: [String] = ["Mac16,1"]
+        devices: [String] = ["Mac16,1"],
+        deviceChips: [DeviceChip]?? = nil
     ) -> Release {
         let definitions = filesystemComponents + dyldCacheComponents
         let resolvedComponents = components ?? definitions.map {
@@ -176,7 +204,8 @@ struct ReleasePublicationValidatorTests {
                     xnuVersion: "11215.1.10",
                     arch: "ARM64_T8132",
                     chip: chip,
-                    devices: devices
+                    devices: devices,
+                    deviceChips: deviceChips ?? devices.map { DeviceChip(device: $0, chip: "M4") }
                 )
             ],
             components: resolvedComponents

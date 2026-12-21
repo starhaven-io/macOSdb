@@ -292,6 +292,29 @@ module LintJsonTests
       assert_includes validate(release), "devices contains empty or non-string entries"
     end
 
+    def test_every_device_needs_a_chip_mapping
+      candidate = macos_release
+      candidate["kernels"][0]["devices"] << "Mac99,1"
+      assert_includes validate(candidate), "has no chip mapping for Mac99,1"
+
+      candidate = macos_release
+      kernel = candidate["kernels"][0]
+      kernel.delete("deviceChips")
+      assert_includes validate(candidate), "has no chip mapping for #{kernel['devices'].join(', ')}"
+    end
+
+    def test_raw_chip_codes_are_rejected
+      candidate = macos_release
+      kernel = candidate["kernels"][0]
+      code = kernel["arch"].delete_prefix("ARM64_")
+      kernel["chip"] = code
+      assert_includes validate(candidate), "has no chip mapping for #{code}"
+
+      candidate = macos_release
+      candidate["kernels"][0]["deviceChips"][0]["chip"] = code
+      assert_includes validate(candidate), "has no chip mapping for #{code}"
+    end
+
     def test_optional_shapes_and_stray_catalog_files
       [nil, {}, [nil], [{ "device" => "Mac1,1", "chip" => "" }]].each do |value|
         candidate = macos_release

@@ -476,19 +476,31 @@
       "darwinVersion" : "27.2.0",
       "deviceChips" : [
         {
+          "chip" : "M5 Max",
+          "device" : "Mac17,14"
+        },
+        {
+          "chip" : "M5 Ultra",
+          "device" : "Mac17,15"
+        },
+        {
           "chip" : "M5 Pro",
+          "device" : "Mac17,16"
+        },
+        {
+          "chip" : "M5 Max",
           "device" : "Mac17,6"
         },
         {
-          "chip" : "M5 Pro",
+          "chip" : "M5 Max",
           "device" : "Mac17,7"
         },
         {
-          "chip" : "M5 Max",
+          "chip" : "M5 Pro",
           "device" : "Mac17,8"
         },
         {
-          "chip" : "M5 Max",
+          "chip" : "M5 Pro",
           "device" : "Mac17,9"
         }
       ],
@@ -522,8 +534,14 @@
     },
     {
       "arch" : "ARM64_T8152",
-      "chip" : "T8152",
+      "chip" : "M6",
       "darwinVersion" : "27.2.0",
+      "deviceChips" : [
+        {
+          "chip" : "M6",
+          "device" : "Mac18,5"
+        }
+      ],
       "devices" : [
         "Mac18,5"
       ],

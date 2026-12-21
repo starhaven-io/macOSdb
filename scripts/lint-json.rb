@@ -709,7 +709,18 @@ module LintJson
       elsif !devices.all? { |device| string?(device) }
         error("#{name}: kernels[#{index}] devices contains empty or non-string entries")
       end
+      unmapped = unmapped_hardware(kernel)
+      error("#{name}: kernels[#{index}] has no chip mapping for #{unmapped.join(', ')}") unless unmapped.empty?
     end
+  end
+
+  # The scanner keeps the raw architecture suffix as the chip when it does not
+  # know the family, and omits unknown devices from deviceChips.
+  def unmapped_hardware(kernel)
+    pairs = Array(kernel["deviceChips"]).grep(Hash)
+    chips = [kernel["chip"], *pairs.map { |pair| pair["chip"] }].uniq
+    devices = Array(kernel["devices"]).select { |device| string?(device) }
+    chips.select { |chip| kernel["arch"] == "ARM64_#{chip}" } + (devices - pairs.map { |pair| pair["device"] })
   end
 
   def resolved_path(path)

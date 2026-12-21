@@ -1,3 +1,4 @@
+import ArgumentParser
 import Foundation
 import macOSdbCore
 import Testing
@@ -392,6 +393,41 @@ extension ScanCommandTests {
         let release = try JSONDecoder().decode(Release.self, from: Data(contentsOf: fixture))
         try ReleasePublicationValidator.validate(release)
         return release
+    }
+
+    @Test("A release with an unmapped device is not written to the catalog")
+    func refusesUnmappedDevice() throws {
+        let (root, output, index) = try makeIndexWorkspace()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let published = try publishedRelease(.macOS)
+        let release = Release(
+            osVersion: published.osVersion,
+            buildNumber: published.buildNumber,
+            releaseName: published.releaseName,
+            releaseDate: published.releaseDate,
+            ipswFile: published.ipswFile,
+            ipswURL: published.ipswURL,
+            kernels: published.kernels.map {
+                KernelInfo(
+                    file: $0.file,
+                    darwinVersion: $0.darwinVersion,
+                    xnuVersion: $0.xnuVersion,
+                    arch: $0.arch,
+                    chip: $0.chip,
+                    devices: $0.devices + ["Mac99,1"],
+                    deviceChips: $0.deviceChips
+                )
+            },
+            components: published.components
+        )
+        let cmd = try ScanCommand.parse([
+            "archive.ipsw", "--output", output.path, "--update-index", "--release-date", "2024-09-16"
+        ])
+        #expect(throws: ExitCode.failure) {
+            try cmd.writeOutput(release: release)
+        }
+        #expect(!FileManager.default.fileExists(atPath: index.path))
+        #expect(try FileManager.default.subpathsOfDirectory(atPath: output.path).isEmpty)
     }
 
     @Test("Custom staging catalogs accept a first publication and a repeat publication")
