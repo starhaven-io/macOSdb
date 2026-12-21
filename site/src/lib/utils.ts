@@ -211,6 +211,7 @@ export interface DatedRelease {
   releaseDate: string;
   isBeta: boolean;
   isRC: boolean;
+  isDeviceSpecific?: boolean;
 }
 
 /**
@@ -249,9 +250,47 @@ export function compareReleasesByRecency(a: DatedRelease, b: DatedRelease): numb
   return compareBuilds(b.buildNumber, a.buildNumber);
 }
 
+/**
+ * Some versions also have builds for specific Macs, and those can carry a later
+ * date or build number than the build that covers every Mac.
+ */
+function preferUniversal<T extends DatedRelease>(release: T, newestFirst: T[]): T {
+  if (!release.isDeviceSpecific) return release;
+  return (
+    newestFirst.find(
+      (other) =>
+        !other.isDeviceSpecific &&
+        other.osVersion === release.osVersion &&
+        other.isBeta === release.isBeta &&
+        other.isRC === release.isRC,
+    ) ?? release
+  );
+}
+
+/**
+ * The release that `release` followed: the highest version among earlier releases,
+ * excluding versions above its own. Date alone is not enough, because updates to
+ * the current version ship between betas of the next one.
+ */
+export function pickPreviousRelease<T extends DatedRelease>(release: T, releases: T[]): T | null {
+  const earlier = releases
+    .filter(
+      (other) =>
+        compareReleasesByRecency(release, other) < 0 &&
+        compareVersions(release.osVersion, other.osVersion) !== 'upgraded',
+    )
+    .sort(compareReleasesByRecency);
+  if (!earlier.length) return null;
+  const previous = earlier.reduce((best, other) =>
+    compareVersions(best.osVersion, other.osVersion) === 'upgraded' ? other : best,
+  );
+  return preferUniversal(previous, earlier);
+}
+
 export function pickLatestReleases<T extends DatedRelease>(releases: T[]): { ga: T | null; prerelease: T | null } {
   const sorted = [...releases].sort(compareReleasesByRecency);
-  const ga = sorted.find((release) => !release.isBeta && !release.isRC) ?? null;
+  const newest = sorted.find((release) => !release.isBeta && !release.isRC);
+  const ga = newest ? preferUniversal(newest, sorted) : null;
   const prerelease =
     sorted.find(
       (release) =>

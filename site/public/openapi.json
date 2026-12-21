@@ -52,7 +52,7 @@
         "parameters": [{ "$ref": "#/components/parameters/Product" }],
         "responses": {
           "200": {
-            "description": "Newest non-beta, non-RC release",
+            "description": "Newest non-beta, non-RC release, using the universal build when one exists",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReleaseIndex" } } }
           }
         }
