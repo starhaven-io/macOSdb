@@ -112,8 +112,18 @@
   "kernels" : [
     {
       "arch" : "ARM64_T8152",
-      "chip" : "T8152",
+      "chip" : "M6",
       "darwinVersion" : "27.2.0",
+      "deviceChips" : [
+        {
+          "chip" : "M6",
+          "device" : "Mac18,1"
+        },
+        {
+          "chip" : "M6",
+          "device" : "Mac18,2"
+        }
+      ],
       "devices" : [
         "Mac18,1",
         "Mac18,2"

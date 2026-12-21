@@ -25,6 +25,7 @@ package enum ChipFamily: String, CaseIterable, Sendable, Codable {
     case m5Pro
     case m5Max
     case m5Ultra
+    case m6
     case virtualMac
 
     package var displayName: String {
@@ -51,6 +52,7 @@ package enum ChipFamily: String, CaseIterable, Sendable, Codable {
         case .m5Pro: "M5 Pro"
         case .m5Max: "M5 Max"
         case .m5Ultra: "M5 Ultra"
+        case .m6: "M6"
         case .virtualMac: "Virtual Mac"
         }
     }
@@ -59,7 +61,7 @@ package enum ChipFamily: String, CaseIterable, Sendable, Codable {
         switch self {
         case .a12z: .base
         case .a18Pro: .pro
-        case .m1, .m2, .m3, .m4, .m5: .base
+        case .m1, .m2, .m3, .m4, .m5, .m6: .base
         case .m1Pro, .m2Pro, .m3Pro, .m4Pro, .m5Pro: .pro
         case .m1Max, .m2Max, .m3Max, .m4Max, .m5Max: .max
         case .m1Ultra, .m2Ultra, .m3Ultra, .m4Ultra, .m5Ultra: .ultra
@@ -99,6 +101,8 @@ package enum ChipFamily: String, CaseIterable, Sendable, Codable {
         case "T6050": .m5Pro
         case "T6051": .m5Max
         case "T6052": .m5Ultra
+        // M6 family
+        case "T8152": .m6
         case "VMAPPLE": .virtualMac
         default: nil
         }

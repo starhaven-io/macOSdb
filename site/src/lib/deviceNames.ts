@@ -86,12 +86,27 @@ export const deviceNames: Readonly<Record<string, string>> = {
   'Mac17,4': 'MacBook Air (15-inch, M5, 2026)',
 
   // M5 Pro
-  'Mac17,6': 'MacBook Pro (16-inch, M5 Pro, 2026)',
-  'Mac17,7': 'MacBook Pro (14-inch, M5 Pro, 2026)',
+  'Mac17,8': 'MacBook Pro (16-inch, M5 Pro, 2026)',
+  'Mac17,9': 'MacBook Pro (14-inch, M5 Pro, 2026)',
+  'Mac17,12': 'MacBook Pro (16-inch PROLED XDR, M5 Pro, 2026)',
+  'Mac17,13': 'MacBook Pro (14-inch PROLED XDR, M5 Pro, 2026)',
+  'Mac17,16': 'Mac mini (M5 Pro, 2026)',
 
   // M5 Max
-  'Mac17,8': 'MacBook Pro (16-inch, M5 Max, 2026)',
-  'Mac17,9': 'MacBook Pro (14-inch, M5 Max, 2026)',
+  'Mac17,6': 'MacBook Pro (16-inch, M5 Max, 2026)',
+  'Mac17,7': 'MacBook Pro (14-inch, M5 Max, 2026)',
+  'Mac17,10': 'MacBook Pro (16-inch PROLED XDR, M5 Max, 2026)',
+  'Mac17,11': 'MacBook Pro (14-inch PROLED XDR, M5 Max, 2026)',
+  'Mac17,14': 'Mac Studio (M5 Max, 2026)',
+
+  // M5 Ultra
+  'Mac17,15': 'Mac Studio (M5 Ultra, 2026)',
+
+  // M6
+  'Mac18,1': 'MacBook Pro (14-inch, M6, 2026)',
+  'Mac18,3': 'iMac (24-inch, M6, 2026) 2-port',
+  'Mac18,4': 'iMac (24-inch, M6, 2026) 4-port',
+  'Mac18,5': 'Mac mini (M6, 2026)',
 
   // A18 Pro
   'Mac17,5': 'MacBook Neo (13-inch, 2026)',

@@ -106,6 +106,22 @@ package enum ReleasePublicationValidator {
                 throw ReleasePublicationError.invalid("kernel metadata is incomplete")
             }
         }
+
+        let unmapped = Set(release.kernels.flatMap(unmappedHardware)).sorted()
+        guard unmapped.isEmpty else {
+            throw ReleasePublicationError.invalid("no chip mapping for \(unmapped.joined(separator: ", "))")
+        }
+    }
+
+    /// The scanner keeps the kernel's raw architecture suffix as its chip when
+    /// `ChipFamily` does not know it, and omits devices `DeviceRegistry` does not
+    /// know from `deviceChips`.
+    private static func unmappedHardware(_ kernel: KernelInfo) -> [String] {
+        let deviceChips = kernel.deviceChips ?? []
+        let mappedDevices = Set(deviceChips.map(\.device))
+        let chips = [kernel.chip] + deviceChips.map(\.chip)
+        return chips.filter { kernel.arch == "ARM64_\($0)" }
+            + kernel.devices.filter { !mappedDevices.contains($0) }
     }
 
     private static func validateXcode(_ release: Release) throws {

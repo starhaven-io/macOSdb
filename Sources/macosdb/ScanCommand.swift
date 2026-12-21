@@ -296,7 +296,12 @@ struct ScanCommand: AsyncParsableCommand, Sendable {
         let preparedIndex: PreparedIndex?
         if updateIndex {
             preparedIndex = try prepareReleasesIndex(release: release, outputDir: outputDir)
-            try ReleasePublicationValidator.validate(release)
+            // The message can name devices read from the archive, so print it
+            // through `printError`, which escapes control characters.
+            do { try ReleasePublicationValidator.validate(release) } catch {
+                printError(error.localizedDescription)
+                throw ExitCode.failure
+            }
         } else {
             try validateProductDirectory(outputDir.standardizedFileURL, for: productType)
             preparedIndex = nil
