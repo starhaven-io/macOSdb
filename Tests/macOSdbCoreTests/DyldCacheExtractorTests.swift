@@ -83,7 +83,7 @@ struct DyldCacheExtractorTests {
     @Test("Extracts a dylib from a minimal valid legacy cache")
     func extractsFromMinimalLegacyCache() async throws {
         let dylibPath = "/usr/lib/test.dylib"
-        let payload = "TESTDYLIBPAYLOAD".utf8
+        let payload = DylibImageFixture.image(contents: Data("TESTDYLIBPAYLOAD".utf8))
 
         var blob = Data(count: 0x400)
         putMagic(&blob)
@@ -117,13 +117,13 @@ struct DyldCacheExtractorTests {
             confinedTo: url.deletingLastPathComponent()
         )
         let extracted = try #require(data)
-        #expect(extracted.prefix(payload.count) == Data(payload))
+        #expect(extracted == payload)
     }
 
     @Test("Mapping size greater than Int.max is clamped, not trapped")
     func oversizedMappingSize() async throws {
         let dylibPath = "/usr/lib/test.dylib"
-        let payload = "TESTDYLIBPAYLOAD".utf8
+        let payload = DylibImageFixture.image(contents: Data("TESTDYLIBPAYLOAD".utf8))
 
         var blob = Data(count: 0x400)
         putMagic(&blob)
@@ -135,7 +135,7 @@ struct DyldCacheExtractorTests {
         putU32(0xC0, at: 0x80 + 24, in: &blob)     // pathFileOffset
         putString(dylibPath, at: 0xC0, in: &blob)
         // Mapping covers the image vmaddr, but its size overflows Int. Pre-fix this
-        // trapped at Int(remainingSize); now it is clamped to the 2 MB read cap.
+        // trapped at Int(remainingSize); now the read is bounded by the text segment.
         putU64(0x1000, at: 0x100, in: &blob)                  // address
         putU64(0x8000_0000_0000_0000, at: 0x108, in: &blob)   // size > Int.max
         putU64(0x200, at: 0x110, in: &blob)                   // fileOffset
@@ -150,7 +150,7 @@ struct DyldCacheExtractorTests {
             confinedTo: url.deletingLastPathComponent()
         )
         let extracted = try #require(data)
-        #expect(extracted.prefix(payload.count) == Data(payload))
+        #expect(extracted == payload)
     }
 
     @Test("Does not follow a subcache symlink outside the mounted volume")

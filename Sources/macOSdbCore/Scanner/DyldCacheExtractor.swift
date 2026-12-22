@@ -143,10 +143,6 @@ enum DyldCacheExtractor {
                 return nil
             }
 
-            // Clamp in the UInt64 domain before narrowing: a crafted mapping size
-            // greater than Int.max would trap the Int(...) conversion if it ran first.
-            let readSize = Int(min(result.remainingSize, 2 * 1_024 * 1_024))
-
             // Read from the correct cache file (may be a subcache)
             guard let sourceHandle = try? ScannerFileReader.fileHandle(
                 at: result.sourceFile,
@@ -160,8 +156,7 @@ enum DyldCacheExtractor {
             guard let dylibData = readDylibData(
                 sourceHandle: sourceHandle,
                 result: result,
-                dylibPath: dylibPath,
-                readSize: readSize
+                dylibPath: dylibPath
             ) else { return nil }
             logger.info(
                 "Extracted \(dylibPath): \(dylibData.count) bytes from \(result.sourceFile.lastPathComponent)"
@@ -311,9 +306,15 @@ extension DyldCacheExtractor {
     private static func readDylibData(
         sourceHandle: FileHandle,
         result: TranslatedAddress,
-        dylibPath: String,
-        readSize: Int
+        dylibPath: String
     ) -> Data? {
+        guard let textSize = textSegmentSize(fileHandle: sourceHandle, image: result) else {
+            logger.warning("Could not locate the text segment of \(dylibPath)")
+            return nil
+        }
+        // Clamp in the UInt64 domain before narrowing: a crafted size greater than
+        // Int.max would trap the Int(...) conversion if it ran first.
+        let readSize = Int(min(textSize, result.remainingSize, UInt64(maxTextSegmentBytes)))
         do {
             return try readData(fileHandle: sourceHandle, at: result.fileOffset, length: readSize)
         } catch {
