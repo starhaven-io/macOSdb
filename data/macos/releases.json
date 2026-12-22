@@ -1,6 +1,19 @@
 [
   {
     "betaNumber" : 1,
+    "betaRevision" : 2,
+    "buildNumber" : "26D5036l",
+    "dataFile" : "releases/27/macOS-27.4-26D5036l.json",
+    "isBeta" : true,
+    "isDeviceSpecific" : false,
+    "isRC" : false,
+    "osVersion" : "27.4",
+    "productType" : "macOS",
+    "releaseDate" : "2026-12-22",
+    "releaseName" : "Golden Gate"
+  },
+  {
+    "betaNumber" : 1,
     "buildNumber" : "26D5036g",
     "dataFile" : "releases/27/macOS-27.4-26D5036g.json",
     "isBeta" : true,
