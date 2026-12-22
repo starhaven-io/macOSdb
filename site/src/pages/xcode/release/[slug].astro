@@ -4,20 +4,16 @@ import ReleaseHeader from '../../../components/ReleaseHeader.astro';
 import ComponentTable from '../../../components/ComponentTable.astro';
 import StructuredData from '../../../components/StructuredData.astro';
 import { getCollection } from 'astro:content';
-import { displayName, httpsDownloadURL, releaseSlug } from '../../../lib/utils';
+import { displayName, httpsDownloadURL, pickPreviousRelease, releaseSlug } from '../../../lib/utils';
 
 export async function getStaticPaths() {
-  const allReleases = await getCollection('xcodeReleaseDetails');
-  const releases = allReleases.sort(
-    (a, b) => new Date(b.data.releaseDate ?? '').getTime() - new Date(a.data.releaseDate ?? '').getTime(),
-  );
+  const releases = (await getCollection('xcodeReleaseDetails')).map((entry) => entry.data);
 
-  return releases.map((entry, i) => {
-    const prev = i < releases.length - 1 ? releases[i + 1] : null;
-    const previousSlug = prev ? releaseSlug(prev.data) : null;
+  return releases.map((release) => {
+    const previous = pickPreviousRelease(release, releases);
     return {
-      params: { slug: `${entry.data.osVersion}-${entry.data.buildNumber}` },
-      props: { release: entry.data, previousSlug },
+      params: { slug: releaseSlug(release) },
+      props: { release, previousSlug: previous && releaseSlug(previous) },
     };
   });
 }
