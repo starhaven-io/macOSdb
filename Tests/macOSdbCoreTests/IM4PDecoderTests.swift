@@ -63,6 +63,16 @@ struct IM4PDecoderTests {
         #expect(IM4PDecoder.extractPayload(from: im4pData) == payload)
     }
 
+    @Test("Decompresses a kernel larger than 128 MiB")
+    func extractLargeLZFSEPayload() throws {
+        let payload = Data(repeating: 0x41, count: 130 * 1_024 * 1_024)
+        let compressed = try #require(compressLZFSE(payload))
+        let im4pData = buildIM4P(type: "krnl", description: "compressed", payload: compressed)
+
+        let decompressed = IM4PDecoder.extractPayload(from: im4pData)
+        #expect(decompressed?.count == payload.count)
+    }
+
     @Test("A compressed payload that fails to decode is not returned as raw data")
     func rejectsUndecodableCompressedPayload() {
         let corrupt = Data("bvx2".utf8) + Data(repeating: 0xFF, count: 256)

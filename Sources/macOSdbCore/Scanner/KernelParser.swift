@@ -6,7 +6,7 @@ enum KernelParser {
 
     /// Skip kernelcaches larger than this before reading them into memory. Real
     /// kernelcaches are tens of MB (the IM4P payload decompresses under
-    /// `IM4PDecoder.maxDecompressedSize` = 128 MB); this only trips on a crafted
+    /// `IM4PDecoder.maxDecompressedSize` = 256 MB); this only trips on a crafted
     /// archive trying to drive a single oversized whole-file read.
     static let maxKernelcacheBytes = 512 * 1_024 * 1_024 // 512 MB
 

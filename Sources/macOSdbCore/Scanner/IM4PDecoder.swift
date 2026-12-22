@@ -19,7 +19,9 @@ import OSLog
 enum IM4PDecoder {
     private static let logger = Logger(subsystem: "io.linnane.macosdb", category: "IM4PDecoder")
 
-    private static let maxDecompressedSize = 128 * 1_024 * 1_024
+    /// Bounds what a crafted payload can expand to. macOS 27 kernels decompress
+    /// to about 123 MB and grow with each major release.
+    private static let maxDecompressedSize = 256 * 1_024 * 1_024
 
     static func isIM4P(_ data: Data) -> Bool {
         guard data.count > 16 else { return false }
