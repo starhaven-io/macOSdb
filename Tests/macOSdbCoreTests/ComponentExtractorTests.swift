@@ -67,6 +67,19 @@ struct ComponentExtractorTests {
         #expect(component?.version == "1.8.31")
     }
 
+    @Test("Skips sudo build paths ahead of its version", arguments: ["1.9.5p2", "1.8.31"])
+    func extractSudoAfterBuildPath(version: String) async throws {
+        let strings = [
+            "/System/Volumes/Data/SWE/macOS/BuildRoots/x/Sources/sudo/sudo-94.141.1/sudo/src/tgetpass.c",
+            "@(#)PROGRAM:sudo  PROJECT:sudo-94.141.1",
+            version
+        ]
+        let data = Data(strings.joined(separator: "\0").utf8)
+        let def = try #require(filesystemComponents.first { $0.name == "sudo" })
+
+        #expect(await ComponentExtractor.extract(from: data, using: def)?.version == version)
+    }
+
     @Test("Integer decode for libxml2")
     func extractLibxml2IntegerDecode() async {
         var bytes: [UInt8] = [0x00]
