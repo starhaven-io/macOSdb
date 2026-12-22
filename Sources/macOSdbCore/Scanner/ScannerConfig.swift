@@ -126,7 +126,9 @@ let filesystemComponents: [ComponentDefinition] = [
         name: "sudo",
         path: "usr/bin/sudo",
         source: .filesystem,
-        pattern: #"[0-9]+\.[0-9]+\.[0-9]+(?:p[0-9]+)?"#,
+        // sudo embeds its version as a whole string. Build paths such as
+        // "Sources/sudo/sudo-94.141.1/" hold Apple's project number instead.
+        pattern: #"^[0-9]+\.[0-9]+\.[0-9]+(?:p[0-9]+)?$"#,
 
         normalize: identity,
         strategy: .regex
