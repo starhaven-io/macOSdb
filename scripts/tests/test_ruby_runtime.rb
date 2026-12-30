@@ -53,7 +53,8 @@ class RubyRuntimeTests < Minitest::Test
           end
         end
       RUBY
-      result = command(RbConfig.ruby, "-r", root.join("missing-fiddle.rb"), script)
+      launcher = "require ARGV.shift; $PROGRAM_NAME = ARGV.shift; load $PROGRAM_NAME"
+      result = command(RbConfig.ruby, "-e", launcher, root.join("missing-fiddle.rb"), script)
       assert_equal 1, result.returncode
       assert_equal "::error::Ruby runtime validation failed: fiddle unavailable for runtime fixture\n", result.stderr
       assert_empty result.stdout

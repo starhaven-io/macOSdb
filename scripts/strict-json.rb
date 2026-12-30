@@ -25,8 +25,8 @@ module StrictJSON
     end
 
     text = decode(data)
-    result = JSON.parse(text, allow_duplicate_key: false, allow_nan: true, max_nesting: max_nesting)
     reject_comments(text)
+    result = JSON.parse(text, allow_duplicate_key: false, allow_nan: true, max_nesting: max_nesting)
     validate_values(result)
     result
   rescue EncodingError => error
@@ -64,7 +64,8 @@ module StrictJSON
   end
 
   def reject_comments(text)
-    # Ruby's JSON parser accepts comments regardless of its parser options.
+    # Ruby 4.0's JSON parser accepts comments and 4.1's calls them malformed, so
+    # check before parsing to report the same error on both.
     quoted = false
     escaped = false
     text.each_byte do |byte|
